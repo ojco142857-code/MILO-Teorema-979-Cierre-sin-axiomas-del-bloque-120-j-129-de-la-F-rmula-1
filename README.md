@@ -1,4 +1,4 @@
-# Logro #33 — Teorema #979 de MILO (`f1_12`)
+# Teorema #979 de MILO (`f1_12`)
 
 **Cierre sin axiomas del bloque `120 ≤ j ≤ 129` de la Fórmula 1 (`g(j) ∈ [70801, 75301]`) en el punto aislado `N_* ≤ 6 034 536` mediante criba de 15 residuos cuadráticos**
 

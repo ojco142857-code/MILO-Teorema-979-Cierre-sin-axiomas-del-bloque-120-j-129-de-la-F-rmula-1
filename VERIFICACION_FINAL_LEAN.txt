@@ -1,0 +1,27 @@
+VERIFICACION FINAL LEAN 4.36.0 + MATHLIB — LOGRO #33 (TEOREMA #979 DE MILO)
+===========================================================================
+Fecha local (Honda, Tolima, Colombia): 2026-12-16 11:31:31 -05:00
+Paquete Lake: Teorema979CierreF112
+Toolchain: leanprover/lean4:v4.36.0
+Modo de ejecucion: en serie (LEAN_NUM_THREADS=1, lean -j 1)
+
+1. Extracto puro: Teorema979CierreF112.lean
+   - EXIT_CODE_PURO: 0
+   - Errores: 0 | Warnings: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+   - Axiomas (#print axioms):
+     * CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_12 : 0 axiomas (does not depend on any axioms)
+
+2. Objetivo verificado: Teorema979CierreF112Verificado.lean
+   - EXIT_CODE_VERIFICADO: 0
+   - Errores: 0 | Warnings: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+   - Axiomas (#print axioms):
+     * CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_12 : 0 axiomas (does not depend on any axioms)
+     * MILO.Logro33.Teorema979.formula1_paridad_y_div17_979 : [propext, Quot.sound]
+     * MILO.Logro33.Teorema979.divisibilidad_289_y_identidades_979 : [propext, Quot.sound]
+     * MILO.Logro33.Teorema979.solidez_qr_y_cobertura_979 : [propext, Classical.choice, Quot.sound]
+     * MILO.Logro33.Teorema979.puente_exclusion_bloque_f1_12_979 : [propext, Classical.choice, Quot.sound]
+     * MILO.Logro33.Teorema979.testigos_qr_y_necesidad_979 : [propext]
+     * MILO.Logro33.Teorema979.teorema_maestro_979_f1_12 : [propext, Classical.choice, Quot.sound]
+
+3. Procesos residuales: LEAN_ACTIVOS: 0
+Estado final: CERTIFICADO INCONDICIONALMENTE (0 axiomas en el extracto puro; solo axiomas estandar).

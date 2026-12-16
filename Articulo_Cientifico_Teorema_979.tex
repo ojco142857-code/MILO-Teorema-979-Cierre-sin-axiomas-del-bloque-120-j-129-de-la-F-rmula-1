@@ -1,0 +1,175 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{4em}
+\sloppy
+
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}{Proposici\'on}
+
+\title{\textbf{Cierre sin axiomas del bloque $120 \le j \le 129$ de la F\'ormula~1 ($g(j) \in [70801, 75301]$) en el sector aislado $N_* \le 6\,034\,536$}\\[4pt]
+\large Teorema \#979 del \'Indice Maestro de MILO (\texttt{f1\_12}, Secci\'on 8.55)}
+
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+
+\date{16 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el programa MILO para el problema del cuadrado m\'agico $3 \times 3$ de cuadrados estrictamente positivos ($9/9$, $+z^2 > 0$, ocho sumas m\'agicas y primitividad), se demuestra y certifica formalmente en Lean~4.36.0 + Mathlib el Teorema~\#979 (\texttt{f1\_12}, Secci\'on~8.55): en el punto aislado $k_1 = t = m_0 = 1$ de la franja $1 \le N_* \le 6\,034\,536$, el bloque $120 \le j \le 129$ de la F\'ormula~1 ($g(j) = (83521 + (2j+1)^2)/2 \in [70801, 75301]$) no admite ninguna soluci\'on coprima $(K_1, L_1, N_*)$. El extracto puro compila con \textbf{0 axiomas}, sin \texttt{Nat.sqrt} y sin \texttt{native\_decide}. Adem\'as se prueban cinco motores estructurales: la identidad cerrada $g(j) = 41761 + 2j(j+1) \equiv 1 \pmod 4$ y $17 \mid g(j) \iff 17 \mid (2j+1)$; la divisibilidad universal $289 \mid (g^2 - 8K^2)$ en $K \equiv \pm 61g \pmod{289}$; la solidez formal de la criba de $15$ m\'odulos de residuos cuadr\'aticos (\texttt{pasaQR6M}) y la suficiencia del rango $q < 150$; el puente diof\'antico completo desde \texttt{f1\_12} hasta \texttt{False}; y la certificaci\'on de los $3$ \'unicos sobrevivientes QR de los $1\,513$ pares evaluados.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados $3 \times 3$, sector aislado $6\mathrm{M}$, criba de residuos cuadr\'aticos, f\'ormula param\'etrica de hipotenusas, verificaci\'on formal en Lean~4.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema cl\'asico del cuadrado m\'agico $3 \times 3$ de cuadrados estrictamente positivos ($9/9$) pregunta si existen nueve enteros positivos distintos $z_1,\dots,z_9 \in \mathbb{Z}_{>0}$ cuyos cuadrados $+z_j^2 > 0$ formen una matriz $3 \times 3$ primitiva con ocho sumas m\'agicas iguales a $3E$, dentro de la l\'inea diof\'antica de Bremner~\cite{bremner}, Cain~\cite{cain}, Rome--Yamagishi~\cite{romeyamagishi} y Auel--Singer~\cite{auelsinger}.
+
+En \textbf{MILO}, con $N_1$ y $N_2$ completamente cerrados, la Secci\'on~8.55 aborda en $N_3$ ($\omega(E) = 3$) el cierre exhaustivo del punto aislado $k_1 = t = m_0 = 1$ hasta $N_* \le 6\,034\,536$, lo que permite elevar $9\times$ el umbral del sector $17 \mid m_G,\; \neg\mathrm{IsSquare}(N_* \bmod 17)$ hasta $N_* \ge 6\,034\,553$. En ese r\'egimen, el sistema de normas
+\[
+8K_1^2 = g^2 - 289\,N_*,\qquad 8L_1^2 = 2601\,N_* - g^2
+\]
+implica $L_1^2 = g^2 - 9K_1^2$ y $289\,N_* = g^2 - 8K_1^2$, restringiendo $|g|$ a dos f\'ormulas param\'etricas. La \textbf{F\'ormula~1} ($0 \le j < 204$) viene dada por $g(j) = (83521 + (2j+1)^2)/2$ y se divide en $20$ bloques cortos \texttt{f1\_01..f1\_20}. El Teorema~\#979 (\texttt{f1\_12}) certifica el duod\'ecimo bloque, $120 \le j \le 129$.
+
+\begin{theorem}[Teorema \#979 de MILO, \texttt{f1\_12}, y puente diof\'antico]\label{thm:979}
+Para la F\'ormula~1, $g(j) = (83521 + (2j+1)^2)/2$:
+\begin{enumerate}
+\item (\textbf{Teorema \#979}, \texttt{f1\_12}) Se cumple $\texttt{f1Libre 120 10} = \texttt{true}$ con \textbf{0 axiomas}.
+\item (\textbf{Exclusi\'on diof\'antica}) No existen $j, K_1, L_1, N_* \in \mathbb{N}$ con $120 \le j \le 129$, $17 \nmid g(j)$, $K_1 \equiv 61g(j) \text{ o } 228g(j) \pmod{289}$, $9K_1^2 \le g(j)^2$, $L_1^2 = g(j)^2 - 9K_1^2$, $289\,N_* = g(j)^2 - 8K_1^2$, $1 \le N_* \le 6\,034\,536$, $\texttt{pasaFiltrosN854}(N_*) = \texttt{true}$ y $\gcd(g(j), N_*) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\ref{thm:979} cierra incondicionalmente el bloque $120 \le j \le 129$ ($g(j) \in [70801, 75301]$) de la F\'ormula~1 en la franja $1 \le N_* \le 6\,034\,536$ de la Secci\'on~8.55. Este resultado \textbf{no} cierra por s\'i solo los restantes $29$ bloques de \texttt{CierreAislado6M\_8\_55.lean}, ni el rango $N_* \ge 6\,034\,553$, ni el cierre global de $N_3$, ni el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\section{Leyes estructurales de la F\'ormula~1, divisibilidad por $289$ y criba QR}
+
+\begin{proposition}[Paridad, $17$-divisibilidad y divisibilidad por $289$]\label{prop:f1}
+Para todo $j \in \mathbb{N}$ se cumplen:
+\[
+g(j) = 41761 + 2j(j+1),\qquad g(j) \equiv 1 \pmod 4,\qquad 17 \mid g(j) \iff 17 \mid (2j + 1).
+\]
+Adem\'as, para todo $g, K \in \mathbb{N}$ con $8K^2 \le g^2$, si $K \equiv 61g \pmod{289}$ o $K \equiv 228g \pmod{289}$, entonces $289 \mid (g^2 - 8K^2)$.
+\end{proposition}
+
+Estas identidades derivan de $2g(j) = 17^4 + (2j+1)^2$, de la paridad de $j(j+1)$ (luego $4 \mid 2j(j+1)$), y de las congruencias exactas $8 \cdot 61^2 = 103 \cdot 289 + 1$ y $8 \cdot 228^2 = 1439 \cdot 289 + 1$.
+
+Para evitar el uso de \texttt{Nat.sqrt} en la verificaci\'on de $L_1^2 = g^2 - 9K_1^2$, la Secci\'on~8.55 aplica la criba \texttt{pasaQR6M} sobre los $15$ m\'odulos $[16, 9, 5, 7, 11, 13, 19, 23, 29, 31, 37, 41, 43, 47, 53]$. Su solidez ($\forall L \in \mathbb{N},\; \texttt{pasaQR6M}(L^2) = \texttt{true}$) se demuestra de forma constructiva sobre cada m\'odulo finito. Para un entero aleatorio, la fracci\'on de supervivencia combinada de los $15$ m\'odulos es
+\[
+\rho_{15} = \frac{4}{16} \cdot \frac{4}{9} \cdot \frac{3}{5} \cdot \frac{4}{7} \cdot \frac{6}{11} \cdot \frac{7}{13} \cdot \frac{10}{19} \cdot \frac{12}{23} \cdot \frac{15}{29} \cdot \frac{16}{31} \cdot \frac{19}{37} \cdot \frac{21}{41} \cdot \frac{22}{43} \cdot \frac{24}{47} \cdot \frac{27}{53} \approx 2.87 \times 10^{-5},
+\]
+lo que descarta el $99.8\%$ de los candidatos de forma puramente aritm\'etica sin ra\'ices cuadradas. En el bloque $120 \le j \le 129$, $g(j)$ recorre exactamente $[70801, 75301] \subset [1, 125282]$, y la cota $9K_1^2 \le g(j)^2$ fuerza $K_1 \le 25100 < 289 \cdot 150 = 43350$, certificando que el rango $0 \le q < 150$ cubre el $100\%$ de los candidatos.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c||c|c|c||c|c|c|}
+\hline
+$m$ & Cuadrados & Densidad & $m$ & Cuadrados & Densidad & $m$ & Cuadrados & Densidad \\
+\hline
+$16$ & $4$ & $4/16$ & $13$ & $7$ & $7/13$ & $37$ & $19$ & $19/37$ \\
+$9$ & $4$ & $4/9$ & $19$ & $10$ & $10/19$ & $41$ & $21$ & $21/41$ \\
+$5$ & $3$ & $3/5$ & $23$ & $12$ & $12/23$ & $43$ & $22$ & $22/43$ \\
+$7$ & $4$ & $4/7$ & $29$ & $15$ & $15/29$ & $47$ & $24$ & $24/47$ \\
+$11$ & $6$ & $6/11$ & $31$ & $16$ & $16/31$ & $53$ & $27$ & $27/53$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Escrutinio del bloque $120 \le j \le 129$ y los $3$ sobrevivientes QR}
+
+De los $10$ \'indices del bloque, el criterio $17 \mid (2j + 1)$ elimina algebraicamente $j = 127$ ($2j + 1 = 255 = 15 \cdot 17$, $g(127) = 74273 = 17^2 \cdot 257$). Sobre los $9$ \'indices activos se eval\'uan exactamente $1\,513$ pares $(g(j), K_1)$ con $9K_1^2 \le g(j)^2$:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|l|c|c|c|}
+\hline
+$j$ & $2j+1$ & $g(j)$ & Factorizaci\'on de $g(j)$ & Pares $K_1$ & Pasan QR & Pasan $N_* \le 6\mathrm{M}$ \\
+\hline
+$120$ & $241$ & $70801$ & $101 \cdot 701$ & $163$ & $0$ & $0$ \\
+$121$ & $243$ & $71285$ & $5 \cdot 53 \cdot 269$ & $164$ & $1$ & $0$ ($N_* = 9\,988\,313$) \\
+$122$ & $245$ & $71773$ & $13 \cdot 5521$ & $166$ & $1$ & $0$ ($N_* = 17\,688\,361$) \\
+$123$ & $247$ & $72265$ & $5 \cdot 97 \cdot 149$ & $167$ & $1$ & $0$ ($N_* = 16\,719\,793$) \\
+$124$ & $249$ & $72761$ & $13 \cdot 29 \cdot 193$ & $168$ & $0$ & $0$ \\
+$125$ & $251$ & $73261$ & $61 \cdot 1201$ & $169$ & $0$ & $0$ \\
+$126$ & $253$ & $73765$ & $5 \cdot 14753$ & $170$ & $0$ & $0$ \\
+$127$ & $255$ & $74273$ & $17^2 \cdot 257$ (excluido) & $0$ & $0$ & $0$ \\
+$128$ & $257$ & $74785$ & $5 \cdot 14957$ & $173$ & $0$ & $0$ \\
+$129$ & $259$ & $75301$ & $257 \cdot 293$ & $173$ & $0$ & $0$ \\
+\hline
+\end{tabular}
+\end{center}
+
+Los $3$ \'unicos sobrevivientes de los $15$ filtros QR ($j \in \{121, 122, 123\}$) revelan el mecanismo exacto del cierre:
+\begin{enumerate}
+\item En $j = 121$ ($K_1 = 16564$) y $j = 122$ ($K_1 = 2220$), tanto \texttt{pasaQR6M}, como \texttt{pasaFiltrosN854} y $\gcd(g, N_*) = 1$ se satisfacen, pero ambos exceden el techo de la franja ($N_* = 9\,988\,313$ y $17\,688\,361 > 6\,034\,536$).
+\item En $j = 123$ ($K_1 = 6984$), $g^2 - 9K_1^2 = 4\,783\,243\,921 = 69161^2$ es un cuadrado perfecto exacto, pero cae por triple barrera: $N_* = 16\,719\,793 > 6\,034\,536$, $N_* \equiv 4 \pmod{17}$ (residuo cuadr\'atico) y $\gcd(72265, 16719793) = 97 > 1$.
+\item Adem\'as, el par $(g, K) = (31, 4)$ cumple $4 \equiv 61 \cdot 31 \pmod{17}$ y $17 \mid (31^2 - 8 \cdot 4^2) = 833$, pero $833 \equiv 255 \neq 0 \pmod{289}$, probando la necesidad del m\'odulo $289 = 17^2$.
+\end{enumerate}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|c|c|c|l|}
+\hline
+$j$ & $g(j)$ & Rama & $K_1$ & $N_*$ & $N_* \bmod 17$ & $\gcd(g, N_*)$ & Causa de eliminaci\'on \\
+\hline
+$121$ & $71285$ & $61g$ & $16564$ & $9\,988\,313$ & $14$ (NR) & $1$ & $N_* > 6\,034\,536$ (y $l_2 \neq \square$) \\
+$122$ & $71773$ & $228g$ & $2220$ & $17\,688\,361$ & $14$ (NR) & $1$ & $N_* > 6\,034\,536$ (y $l_2 \neq \square$) \\
+$123$ & $72265$ & $61g$ & $6984$ & $16\,719\,793$ & $4$ (R) & $97$ & Triple: $N_* > 6\mathrm{M}$, R17, $\gcd = 97$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Verificaci\'on formal en Lean~4.36.0 + Mathlib}
+
+Los m\'odulos \texttt{Teorema979CierreF112.lean} (extracto puro sin Mathlib) y \texttt{Teorema979CierreF112Verificado.lean} se compilaron en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{lean -j 1}) con \texttt{EXIT\_CODE\_PURO = 0}, \texttt{EXIT\_CODE\_VERIFICADO = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y \texttt{LEAN\_ACTIVOS = 0}.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{4.8cm}|p{5.7cm}|p{4.5cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico} & \textbf{Axiomas (\texttt{\#print axioms})} \\
+\hline
+\texttt{f1\_12} & Teorema \#979: cierre del bloque $120 \le j \le 129$ & \texttt{0 axiomas} \\
+\texttt{formula1\_paridad\_y\_div17\_979} & $g(j)=41761+2j(j+1) \equiv 1 \pmod 4$ y $17 \mid g$ & \texttt{[propext, Quot.sound]} \\
+\texttt{divisibilidad\_289\_y\_\allowbreak identidades\_979} & $289 \mid (g^2 - 8K^2)$ e identidades de normas $6\mathrm{M}$ & \texttt{[propext, Quot.sound]} \\
+\texttt{solidez\_qr\_y\_cobertura\_979} & Solidez de \texttt{pasaQR6M}, ventana y rango $q < 150$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{puente\_exclusion\_bloque\_\allowbreak f1\_12\_979} & Exclusi\'on diof\'antica completa en $120 \le j \le 129$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{testigos\_qr\_y\_necesidad\_979} & $3$ sobrevivientes QR, $j=127$ y $(g, K)=(31, 4)$ & \texttt{[propext]} \\
+\texttt{teorema\_maestro\_979\_f1\_12} & S\'intesis maestra del Logro \#33 & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain} R.~Cain, \emph{Magic squares of squares}, documento de s\'intesis y tabulaci\'on diof\'antica.
+\bibitem{romeyamagishi} N.~Rome y S.~Yamagishi, \emph{On the magic square of squares problem}, prepublicaci\'on aritm\'etica sobre puntos racionales en intersecciones de cu\'adricas.
+\bibitem{auelsinger} A.~Auel y A.~Singer, \emph{Geometry of magic squares of squares}, an\'alisis geom\'etrico-aritm\'etico de configuraciones $3 \times 3$.
+\bibitem{milo_fuente} G.~A.~Rojas Avil\'es (MILO), \texttt{FORMAL\_N3/CierreAislado6M\_8\_55.lean}, l\'ineas 1--744 (Teorema \#979, l\'inea 216).
+\bibitem{dem_completa} G.~A.~Rojas Avil\'es (MILO), \emph{Demostraci\'on Completa del Teorema \#979 (\texttt{f1\_12})}, documento adjunto en este paquete.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,13 @@
+=== COMPILACION EN SERIE: Teorema979CierreF112.lean ===
+EXIT_CODE_PURO=0
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_12' does not depend on any axioms
+=== COMPILACION EN SERIE: Teorema979CierreF112Verificado.lean ===
+EXIT_CODE_VERIFICADO=0
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_12' does not depend on any axioms
+'MILO.Logro33.Teorema979.formula1_paridad_y_div17_979' depends on axioms: [propext, Quot.sound]
+'MILO.Logro33.Teorema979.divisibilidad_289_y_identidades_979' depends on axioms: [propext, Quot.sound]
+'MILO.Logro33.Teorema979.solidez_qr_y_cobertura_979' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Logro33.Teorema979.puente_exclusion_bloque_f1_12_979' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Logro33.Teorema979.testigos_qr_y_necesidad_979' depends on axioms: [propext]
+'MILO.Logro33.Teorema979.teorema_maestro_979_f1_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_ACTIVOS: 0
